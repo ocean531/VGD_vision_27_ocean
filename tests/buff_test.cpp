@@ -80,7 +80,7 @@ int main(int argc , char **argv){
     if (cv::waitKey(1) == 27)  // ESC 键退出
             break;
 
-    
+
     std::vector<buff_algo::BuffDetection> detections ;//算法需要的类型
     detections.reserve(100);
 
@@ -126,7 +126,7 @@ int main(int argc , char **argv){
         last_status = tracker.status();
     }
     ++processed;
-    
+
     };
     // buff_algo::BuffState state1 = tracker.get_state(); //拟合结果
 

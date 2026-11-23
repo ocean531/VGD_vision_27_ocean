@@ -3,7 +3,7 @@
 #include <Eigen/Dense>  // 必须在opencv2/core/eigen.hpp上面
 #include <Eigen/Geometry>
 #include <opencv2/core/eigen.hpp>
-
+#include "buff_algo/buff_predictor.hpp"
 
 
 namespace buff_aimer{
@@ -17,7 +17,10 @@ public:
 
     io::Command buff_aim(); //瞄准主函数
 
-    void set_R_gimbal2world(const Eigen::Quaterniond & q);
+    void set_R_gimbal2world(const Eigen::Quaterniond & q); //解算四元数
+
+    double pre_fly_time(Eigen::Vector3d buff_in_world , std::chrono::steady_clock::time_point timestamp
+                        double bullet_speed); //预测飞行时间
     
 
 private:
@@ -30,6 +33,7 @@ private:
     Eigen::Vector3d buff_xyz_in_gimabal;
     Eigen::Vector3d buff_xyz_in_world;
 
+    double delaytime; //发弹延迟 神秘
 }
 
 
