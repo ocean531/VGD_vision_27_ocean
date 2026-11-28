@@ -50,6 +50,12 @@ void Solver::set_R_gimbal2world(const Eigen::Quaterniond & q)
   Eigen::Matrix3d R_imubody2imuabs = q.toRotationMatrix();
   R_gimbal2world_ = R_gimbal2imubody_.transpose() * R_imubody2imuabs * R_gimbal2imubody_;
 }
+Eigen::Matrix3d Solver::solve_R_gimbal2world(const Eigen::Quaterniond & q){ //计算的函数，使用内部的一些数据，但是不改变内部数据,
+
+  Eigen::Matrix3d R_imubody2imuabs = q.toRotationMatrix();
+  Eigen::Matrix3d R_gimbal2world = R_gimbal2imubody_.transpose() * R_imubody2imuabs * R_gimbal2imubody_;
+  return R_gimbal2world;
+}
 
 //solvePnP（获得姿态）
 void Solver::solve(Armor & armor) const

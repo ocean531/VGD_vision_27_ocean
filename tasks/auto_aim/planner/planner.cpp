@@ -50,7 +50,7 @@ Plan Planner::plan_impl(Target target, double bullet_speed, std::optional<double
 
   // Shooter 的远近容差使用目标旋转中心到云台的水平距离判断。
   auto target_distance = std::hypot(target.ekf_x()[0], target.ekf_x()[2]);
-
+  distance = target_distance;
   // 1. Predict fly_time
   Eigen::Vector3d xyz;
   auto min_dist = 1e10;
@@ -113,19 +113,35 @@ Plan Planner::plan_impl(Target target, double bullet_speed, std::optional<double
   plan.fire_planner = plan.fire;
 
   // 在 Planner 的轨迹开火判断后，再增加与 Shooter 类似的实际云台跟随门控。
-  if (gimbal_yaw.has_value()) {
-    auto tolerance = target_distance > judge_distance_ ? second_tolerance_ : first_tolerance_;
+  // if (gimbal_yaw.has_value()) {
+  //   auto tolerance = target_distance > judge_distance_ ? second_tolerance_ : first_tolerance_;
 
-    auto planner_jump_ok = true;
-    if (has_last_plan_yaw_)
-      planner_jump_ok = std::abs(tools::limit_rad(plan.yaw - last_plan_yaw_)) < tolerance * 2;
+  //   auto planner_jump_ok = true;
+  //   if (has_last_plan_yaw_)
+  //     planner_jump_ok = std::abs(tools::limit_rad(plan.yaw - last_plan_yaw_)) < tolerance * 2;
 
-    auto yaw_error = std::abs(tools::limit_rad(*gimbal_yaw - plan.yaw));
+  //   auto yaw_error = std::abs(tools::limit_rad(*gimbal_yaw - plan.yaw));
 
-    plan.fire = plan.fire && auto_fire_ && planner_jump_ok && yaw_error < tolerance;
-    last_plan_yaw_ = plan.yaw;
-    has_last_plan_yaw_ = true;
-  }
+  //   plan.fire = plan.fire && auto_fire_ && planner_jump_ok && yaw_error < tolerance;
+  //   last_plan_yaw_ = plan.yaw;
+  //   has_last_plan_yaw_ = true;
+  // }
+  //待测试 目前效果一般
+  // //连续三次满足条件才可以开火
+  // if(plan.fire){
+  //   if(permit<3){
+  //     permit = permit + 1;};
+  // }
+  // else if(plan.fire == 0){
+  //   permit = 0;
+  // };
+
+  // if(permit > 2){
+  //   plan.fire = 1;
+  // }
+  // else{
+  //   plan.fire = 0;
+  // };
 
   return plan;
 }
@@ -251,6 +267,19 @@ Trajectory Planner::get_trajectory(Target & target, double yaw0, double bullet_s
   }
 
   return traj;
+}
+void Planner::fire_control(Eigen::Vector3d plan_end_ypr , Plan plan){
+  auto tolerance = distance > judge_distance_ ? second_tolerance_ : first_tolerance_;
+
+  auto planner_jump_ok = true;
+  if (has_last_plan_yaw_)
+    planner_jump_ok = std::abs(tools::limit_rad(plan.yaw - last_plan_yaw_)) < tolerance * 2;
+
+  auto yaw_error = std::abs(tools::limit_rad(plan_end_ypr[0] - plan.yaw));
+
+  plan.fire = plan.fire && auto_fire_ && planner_jump_ok && yaw_error < tolerance;
+  last_plan_yaw_ = plan.yaw;
+  has_last_plan_yaw_ = true;
 }
 
 }  // namespace auto_aim

@@ -8,6 +8,8 @@
 
 #include "io/camera.hpp"
 #include "io/gimbal/gimbal.hpp"
+#include "io/cboard.hpp"
+
 #include "tasks/auto_aim/planner/planner.hpp"
 #include "tasks/auto_aim/solver.hpp"
 #include "tasks/auto_aim/tracker.hpp"
@@ -37,8 +39,9 @@ int main(int argc, char * argv[])
     return 0;
   }
 
-  io::Gimbal gimbal(config_path);
+  //io::Gimbal gimbal(config_path);
   io::Camera camera(config_path);
+  io::CBoard cboard(config_path);
 
   auto_aim::YOLO yolo(config_path, true);
   auto_aim::Solver solver(config_path);
@@ -56,11 +59,20 @@ int main(int argc, char * argv[])
     while (!quit) {
       auto target = target_queue.front();
       auto gs = gimbal.state();
+      
       auto plan = planner.plan(target, gs.bullet_speed);
+      auto q_plan = cboard.imu_at(std::chrono::steady_clock::now());//对齐时间，获取这时的四元数
+
+      Eigen::Vector3d plan_end_ypr = tools::eulers(solver.solve_R_gimbal2world(q_plan), 2, 1, 0); //发送时的云台姿态（解算完成后）
+      planner.fire_control(plan_end_ypr);
 
       gimbal.send(
         plan.control, plan.fire, plan.yaw, plan.yaw_vel, plan.yaw_acc, plan.pitch, plan.pitch_vel,
         plan.pitch_acc);
+      
+      auto q_send_end = cboard.at_imu(std::chrono::steady_clock::now());
+
+      Eigen::Vector3d send_end_ypr = tools::eulers(solver.solve_R_gimbal2world(q_send_end), 2, 1, 0);
 
       auto fired = gs.bullet_count > last_bullet_count;
       last_bullet_count = gs.bullet_count;

@@ -27,6 +27,7 @@ public:
 
   std::vector<cv::Point2f> world2pixel(const std::vector<cv::Point3f> & worldPoints);
 
+  Eigen::Matrix3d Solver::solve_R_gimbal2world(const Eigen::Quaterniond & q);
 private:
   cv::Mat camera_matrix_;
   cv::Mat distort_coeffs_;

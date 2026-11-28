@@ -223,7 +223,6 @@ void Target::update_ypda(const Armor & armor, int id)
   const Eigen::VectorXd & ypr = armor.ypr_in_world;
   Eigen::VectorXd z{{ypd[0], ypd[1], ypd[2], ypr[0]}};  //获得观测量
 
-
   ekf_.I_update(z , R , id , h_jacobian_func , h ,z_subtract);
 }
 

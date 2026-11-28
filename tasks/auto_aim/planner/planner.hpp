@@ -34,6 +34,7 @@ struct Plan
 class Planner
 {
 public:
+
   Eigen::Vector4d debug_xyza;
   Planner(const std::string & config_path);
 
@@ -48,16 +49,18 @@ private:
   double fire_thresh_;
   double low_speed_delay_time_, high_speed_delay_time_, decision_speed_;
   double first_tolerance_, second_tolerance_, judge_distance_;
+  double distance;
   bool auto_fire_;
   bool has_last_plan_yaw_ = false;
   double last_plan_yaw_ = 0;
-
+  int permit = 0;
   TinySolver * yaw_solver_;
   TinySolver * pitch_solver_;
 
   void setup_yaw_solver(const std::string & config_path);
   void setup_pitch_solver(const std::string & config_path);
-
+  void Planner::fire_control(Eigen::Vector3d plan_end_ypr)
+  
   Eigen::Matrix<double, 2, 1> aim(const Target & target, double bullet_speed);
   Trajectory get_trajectory(Target & target, double yaw0, double bullet_speed);
   Plan plan_impl(Target target, double bullet_speed, std::optional<double> gimbal_yaw);
