@@ -13,6 +13,8 @@
 #include "tools/logger.hpp"
 #include "tools/thread_safe_queue.hpp"
 
+#include "tasks/auto_aim/planner/planner.hpp"
+
 namespace io
 {
 enum Mode
@@ -60,7 +62,7 @@ private:
   IMUData data_ahead_;
   IMUData data_behind_;
 
-  int quaternion_canid_, bullet_speed_canid_, send_canid_;
+  int quaternion_canid_, bullet_speed_canid_, send_canid_ , send_canid_2;
 
   void callback(const can_frame & frame);
 

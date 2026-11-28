@@ -22,10 +22,11 @@
 #include "tools/thread_safe_queue.hpp"
 
 using namespace std::chrono_literals;
-
+//耶耶耶
+//发现不了我 --ztt
 const std::string keys =
   "{help h usage ? |                        | 输出命令行参数说明}"
-  "{@config-path   | configs/sentry.yaml | 位置参数，yaml配置文件路径 }";
+  "{@config-path   | configs/standard3.yaml | 位置参数 , yaml配置文件路径 }";
 
 int main(int argc, char * argv[])
 {
@@ -58,13 +59,13 @@ int main(int argc, char * argv[])
 
     while (!quit) {
       auto target = target_queue.front();
-      auto gs = gimbal.state();
+      //auto gs = gimbal.state();
       
-      auto plan = planner.plan(target, gs.bullet_speed);
+      auto plan = planner.plan(target, cboard.bullet_speed);
       auto q_plan = cboard.imu_at(std::chrono::steady_clock::now());//对齐时间，获取这时的四元数
 
       Eigen::Vector3d plan_end_ypr = tools::eulers(solver.solve_R_gimbal2world(q_plan), 2, 1, 0); //发送时的云台姿态（解算完成后）
-      planner.fire_control(plan_end_ypr);
+      planner.fire_control(plan_end_ypr , plan);
 
       gimbal.send(
         plan.control, plan.fire, plan.yaw, plan.yaw_vel, plan.yaw_acc, plan.pitch, plan.pitch_vel,
@@ -74,16 +75,16 @@ int main(int argc, char * argv[])
 
       Eigen::Vector3d send_end_ypr = tools::eulers(solver.solve_R_gimbal2world(q_send_end), 2, 1, 0);
 
-      auto fired = gs.bullet_count > last_bullet_count;
-      last_bullet_count = gs.bullet_count;
+      //auto fired = gs.bullet_count > last_bullet_count;
+      //last_bullet_count = gs.bullet_count;
 
       nlohmann::json data;
       data["t"] = tools::delta_time(std::chrono::steady_clock::now(), t0);
 
-      data["gimbal_yaw"] = gs.yaw;
-      data["gimbal_yaw_vel"] = gs.yaw_vel;
-      data["gimbal_pitch"] = gs.pitch;
-      data["gimbal_pitch_vel"] = gs.pitch_vel;
+      data["gimbal_yaw"] = send_end_ypr[0];
+      //data["gimbal_yaw_vel"] = gs.yaw_vel;
+      data["gimbal_pitch"] = send_end_ypr[1];
+      //data["gimbal_pitch_vel"] = gs.pitch_vel;
 
       data["target_yaw"] = plan.target_yaw;
       data["target_pitch"] = plan.target_pitch;
@@ -97,7 +98,7 @@ int main(int argc, char * argv[])
       data["plan_pitch_acc"] = plan.pitch_acc;
 
       data["fire"] = plan.fire ? 1 : 0;
-      data["fired"] = fired ? 1 : 0;
+      //data["fired"] = fired ? 1 : 0;
 
       if (target.has_value()) {
         data["target_z"] = target->ekf_x()[4];   //z
@@ -112,7 +113,7 @@ int main(int argc, char * argv[])
 
       plotter.plot(data);
 
-      std::this_thread::sleep_for(10ms);
+      std::this_thread::sleep_for(5ms);
     }
   });
 
@@ -121,9 +122,10 @@ int main(int argc, char * argv[])
 
   while (!exiter.exit()) {
     camera.read(img, t);
-    auto q = gimbal.q(t);
-
+    //auto q = gimbal.q(t);
+    auto q = cboard.imu_at(t - 1ms);
     solver.set_R_gimbal2world(q);
+
     auto armors = yolo.detect(img);
     auto targets = tracker.track(armors, t);
     if (!targets.empty())

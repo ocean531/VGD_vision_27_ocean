@@ -157,7 +157,7 @@ int main(int argc, char * argv[])
       Eigen::Vector4d aim_xyza = aim_point.xyza;
       auto image_points =
         solver.reproject_armor(aim_xyza.head(3), aim_xyza[3], target.armor_type, target.name);
-      if (aim_point.valid) tools::draw_points(img, image_points, {0, 0, 255});
+      if (aim_point.valid) tools::draw_points(img, image_points, {255, 192, 203});
 
       // 观测器内部数据
       Eigen::VectorXd x = target.ekf_x();

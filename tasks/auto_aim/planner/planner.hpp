@@ -10,7 +10,7 @@
 
 namespace auto_aim
 {
-constexpr double DT = 0.01;
+constexpr double DT = 0.005;
 constexpr int HALF_HORIZON = 50;
 constexpr int HORIZON = HALF_HORIZON * 2;
 
@@ -59,7 +59,7 @@ private:
 
   void setup_yaw_solver(const std::string & config_path);
   void setup_pitch_solver(const std::string & config_path);
-  void Planner::fire_control(Eigen::Vector3d plan_end_ypr)
+  void fire_control(Eigen::Vector3d plan_end_ypr , Plan plan);
   
   Eigen::Matrix<double, 2, 1> aim(const Target & target, double bullet_speed);
   Trajectory get_trajectory(Target & target, double yaw0, double bullet_speed);
