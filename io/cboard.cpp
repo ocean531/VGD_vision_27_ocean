@@ -65,8 +65,8 @@ void CBoard::send(Command command) const
   }
 }
 
-void CBoard::send(Plan plan) const { //发送plan
-  can_frame frame1;
+void CBoard::send(auto_aim::Plan plan) const { //发送plan
+  can_frame frame;
   frame.can_id = send_canid_;
   frame.can_dlc = 8;
   frame.data[0] = (plan.control) ? 1 : 0;
@@ -78,26 +78,61 @@ void CBoard::send(Plan plan) const { //发送plan
   // frame.data[6] = (int16_t)(command.horizon_distance * 1e4) >> 8;
   // frame.data[7] = (int16_t)(command.horizon_distance * 1e4);
   try {
-    can_.write(&frame1);
+    can_.write(&frame);
   } catch (const std::exception & e) {
     tools::logger()->warn("{}", e.what());
   }
 
   can_frame frame2;
-  frame.data[0] = (int16_t)(plan.yaw_vel * 1e4) >> 8;
-  frame.data[1] = (int16_t)(plan.yaw_vel * 1e4);
-  frame.data[2] = (int16_t)(plan.yaw_acc * 1e4) >> 8;
-  frame.data[3] = (int16_t)(plan.yaw_acc * 1e4);
-  frame.data[4] = (int16_t)(plan.pitch_vel * 1e4) >> 8;
-  frame.data[5] = (int16_t)(plan.pitch_vel * 1e4);
-  frame.data[6] = (int16_t)(plan.pitch_acc * 1e4) >> 8;
-  frame.data[7] = (int16_t)(plan.pitch_acc * 1e4);
+  frame2.data[0] = (int16_t)(plan.yaw_vel * 1e4) >> 8;
+  frame2.data[1] = (int16_t)(plan.yaw_vel * 1e4);
+  frame2.data[2] = (int16_t)(plan.yaw_acc * 1e4) >> 8;
+  frame2.data[3] = (int16_t)(plan.yaw_acc * 1e4);
+  frame2.data[4] = (int16_t)(plan.pitch_vel * 1e4) >> 8;
+  frame2.data[5] = (int16_t)(plan.pitch_vel * 1e4);
+  frame2.data[6] = (int16_t)(plan.pitch_acc * 1e4) >> 8;
+  frame2.data[7] = (int16_t)(plan.pitch_acc * 1e4);
   try {
     can_.write(&frame2);
   } catch (const std::exception & e) {
     tools::logger()->warn("{}", e.what());
   }
 }
+
+void CBoard::send(bool control, bool fire, float yaw, float yaw_vel, float yaw_acc, float pitch, float pitch_vel,
+  float pitch_acc){
+  can_frame frame;
+  frame.can_id = send_canid_;
+  frame.can_dlc = 8;
+  frame.data[0] = (plan.control) ? 1 : 0;
+  frame.data[1] = (plan.fire) ? 1 : 0;
+  frame.data[2] = (int16_t)(plan.yaw * 1e4) >> 8;
+  frame.data[3] = (int16_t)(plan.yaw * 1e4);
+  frame.data[4] = (int16_t)(plan.pitch * 1e4) >> 8;
+  frame.data[5] = (int16_t)(plan.pitch * 1e4);
+  // frame.data[6] = (int16_t)(command.horizon_distance * 1e4) >> 8;
+  // frame.data[7] = (int16_t)(command.horizon_distance * 1e4);
+  try {
+    can_.write(&frame);
+  } catch (const std::exception & e) {
+    tools::logger()->warn("{}", e.what());
+  }
+
+  can_frame frame2;
+  frame2.data[0] = (int16_t)(plan.yaw_vel * 1e4) >> 8;
+  frame2.data[1] = (int16_t)(plan.yaw_vel * 1e4);
+  frame2.data[2] = (int16_t)(plan.yaw_acc * 1e4) >> 8;
+  frame2.data[3] = (int16_t)(plan.yaw_acc * 1e4);
+  frame2.data[4] = (int16_t)(plan.pitch_vel * 1e4) >> 8;
+  frame2.data[5] = (int16_t)(plan.pitch_vel * 1e4);
+  frame2.data[6] = (int16_t)(plan.pitch_acc * 1e4) >> 8;
+  frame2.data[7] = (int16_t)(plan.pitch_acc * 1e4);
+  try {
+    can_.write(&frame2);
+  } catch (const std::exception & e) {
+    tools::logger()->warn("{}", e.what());
+  }
+  };
 void CBoard::callback(const can_frame & frame)
 {
   auto timestamp = std::chrono::steady_clock::now();
@@ -143,7 +178,7 @@ std::string CBoard::read_yaml(const std::string & config_path)
   quaternion_canid_ = tools::read<int>(yaml, "quaternion_canid");
   bullet_speed_canid_ = tools::read<int>(yaml, "bullet_speed_canid");
   send_canid_ = tools::read<int>(yaml, "send_canid");
-  send_canid_2 = tools::read<int>(yaml,"send_can_id_2")
+  send_canid_2 = tools::read<int>(yaml,"send_can_id_2");
   if (!yaml["can_interface"]) {
     throw std::runtime_error("Missing 'can_interface' in YAML configuration.");
   }

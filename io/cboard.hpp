@@ -49,7 +49,9 @@ public:
   Eigen::Quaterniond imu_at(std::chrono::steady_clock::time_point timestamp);
 
   void send(Command command) const;
-
+  void send(auto_aim::Plan plan) const;
+  void send(bool control, bool fire, float yaw, float yaw_vel, float yaw_acc, float pitch, float pitch_vel,
+  float pitch_acc);
 private:
   struct IMUData
   {

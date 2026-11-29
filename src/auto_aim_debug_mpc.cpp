@@ -67,12 +67,9 @@ int main(int argc, char * argv[])
       Eigen::Vector3d plan_end_ypr = tools::eulers(solver.solve_R_gimbal2world(q_plan), 2, 1, 0); //发送时的云台姿态（解算完成后）
       planner.fire_control(plan_end_ypr , plan);
 
-      gimbal.send(
-        plan.control, plan.fire, plan.yaw, plan.yaw_vel, plan.yaw_acc, plan.pitch, plan.pitch_vel,
-        plan.pitch_acc);
+      cboard.send(plan);
       
       auto q_send_end = cboard.at_imu(std::chrono::steady_clock::now());
-
       Eigen::Vector3d send_end_ypr = tools::eulers(solver.solve_R_gimbal2world(q_send_end), 2, 1, 0);
 
       //auto fired = gs.bullet_count > last_bullet_count;
@@ -158,7 +155,7 @@ int main(int argc, char * argv[])
 
   quit = true;
   if (plan_thread.joinable()) plan_thread.join();
-  gimbal.send(false, false, 0, 0, 0, 0, 0, 0);
+  cboard.send(false, false, 0, 0, 0, 0, 0, 0);
 
   return 0;
 }
