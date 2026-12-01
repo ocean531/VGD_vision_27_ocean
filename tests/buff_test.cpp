@@ -16,22 +16,30 @@
 
 #include "io/gimbal/gimbal.hpp"
 
+const std::string keys =
+  "{help h usage ? |                        | 输出命令行参数说明}"
+  "{@config-path   | configs/sentry.yaml | 位置参数，yaml配置文件路径 }";
+
 
 int main(int argc , char **argv){
+    
+    cv::CommandLineParser cli(argc, argv, keys);
+    auto config_path = cli.get<std::string>(0);
+    if (cli.has("help") || config_path.empty()) {
+      cli.printMessage();
+      return 0;
+    }  
+
+
     const fs::path root = projectRoot(argc, argv);
 
-    cv::FileStorage detector_config(
-            root /"configs/detector/detector.yaml",
-            cv::FileStorage::READ
-        );
-        cv::FileStorage tracker_config(
+    cv::FileStorage tracker_config(
             root /"configs/tracker/tracker.yaml",
-            cv::FileStorage::READ
-        );
-        cv::FileStorage predictor_config(
+            cv::FileStorage::READ);
+
+    cv::FileStorage predictor_config(
             root /"configs/predictor/predictor.yaml",
-            cv::FileStorage::READ
-        )
+            cv::FileStorage::READ);
 
     
     const cv::Mat kCameraMatrix = (cv::Mat_<double>(3, 3) << 800.0, 0.0, 640.0,
