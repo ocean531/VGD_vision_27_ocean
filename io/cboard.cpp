@@ -104,12 +104,12 @@ void CBoard::send(bool control, bool fire, float yaw, float yaw_vel, float yaw_a
   can_frame frame;
   frame.can_id = send_canid_;
   frame.can_dlc = 8;
-  frame.data[0] = (plan.control) ? 1 : 0;
-  frame.data[1] = (plan.fire) ? 1 : 0;
-  frame.data[2] = (int16_t)(plan.yaw * 1e4) >> 8;
-  frame.data[3] = (int16_t)(plan.yaw * 1e4);
-  frame.data[4] = (int16_t)(plan.pitch * 1e4) >> 8;
-  frame.data[5] = (int16_t)(plan.pitch * 1e4);
+  frame.data[0] = (control) ? 1 : 0;
+  frame.data[1] = (fire) ? 1 : 0;
+  frame.data[2] = (int16_t)(yaw * 1e4) >> 8;
+  frame.data[3] = (int16_t)(yaw * 1e4);
+  frame.data[4] = (int16_t)(pitch * 1e4) >> 8;
+  frame.data[5] = (int16_t)(pitch * 1e4);
   // frame.data[6] = (int16_t)(command.horizon_distance * 1e4) >> 8;
   // frame.data[7] = (int16_t)(command.horizon_distance * 1e4);
   try {
@@ -119,14 +119,14 @@ void CBoard::send(bool control, bool fire, float yaw, float yaw_vel, float yaw_a
   }
 
   can_frame frame2;
-  frame2.data[0] = (int16_t)(plan.yaw_vel * 1e4) >> 8;
-  frame2.data[1] = (int16_t)(plan.yaw_vel * 1e4);
-  frame2.data[2] = (int16_t)(plan.yaw_acc * 1e4) >> 8;
-  frame2.data[3] = (int16_t)(plan.yaw_acc * 1e4);
-  frame2.data[4] = (int16_t)(plan.pitch_vel * 1e4) >> 8;
-  frame2.data[5] = (int16_t)(plan.pitch_vel * 1e4);
-  frame2.data[6] = (int16_t)(plan.pitch_acc * 1e4) >> 8;
-  frame2.data[7] = (int16_t)(plan.pitch_acc * 1e4);
+  frame2.data[0] = (int16_t)(yaw_vel * 1e4) >> 8;
+  frame2.data[1] = (int16_t)(yaw_vel * 1e4);
+  frame2.data[2] = (int16_t)(yaw_acc * 1e4) >> 8;
+  frame2.data[3] = (int16_t)(yaw_acc * 1e4);
+  frame2.data[4] = (int16_t)(pitch_vel * 1e4) >> 8;
+  frame2.data[5] = (int16_t)(pitch_vel * 1e4);
+  frame2.data[6] = (int16_t)(pitch_acc * 1e4) >> 8;
+  frame2.data[7] = (int16_t)(pitch_acc * 1e4);
   try {
     can_.write(&frame2);
   } catch (const std::exception & e) {

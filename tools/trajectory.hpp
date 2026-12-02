@@ -16,6 +16,11 @@ struct Trajectory
   Trajectory(const double v0, const double d, const double h);
 };
 
+bool solve_actual_trajectory(
+  double v0, double d_center, double h_center, double L_x, double L_y,
+  double & final_pitch, double & final_fly_time);
+
+
 }  // namespace tools
 
 #endif  // TOOLS__TRAJECTORY_HPP

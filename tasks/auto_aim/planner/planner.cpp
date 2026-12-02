@@ -61,8 +61,11 @@ Plan Planner::plan_impl(Target target, double bullet_speed, std::optional<double
       xyz = xyza.head<3>();
     }
   }
-  auto bullet_traj = tools::Trajectory(bullet_speed, min_dist, xyz.z());
-  target.predict(bullet_traj.fly_time);
+  double final_pitch;
+  double final_fly_time;
+  double L_x = 0.017;
+  auto bullet_traj = tools::solve_actual_trajectory(bullet_speed, min_dist, xyz.z() , L_x ,0, final_pitch , final_fly_time);
+  target.predict(final_fly_time);
 
   // 2. Get trajectory
   double yaw0;
@@ -104,7 +107,7 @@ Plan Planner::plan_impl(Target target, double bullet_speed, std::optional<double
   plan.pitch_vel = pitch_solver_->work->x(1, HALF_HORIZON);
   plan.pitch_acc = pitch_solver_->work->u(0, HALF_HORIZON);
 
-  auto shoot_offset_ = 2;
+  auto shoot_offset_ = 2; //这里和真实的发弹延迟应该一样，即计算之后的时间
   plan.fire =
     std::hypot(
       traj(0, HALF_HORIZON + shoot_offset_) - yaw_solver_->work->x(0, HALF_HORIZON + shoot_offset_),
@@ -145,6 +148,8 @@ Plan Planner::plan_impl(Target target, double bullet_speed, std::optional<double
 
   return plan;
 }
+
+//plan
 
 Plan Planner::plan(std::optional<Target> target, double bullet_speed)
 {
@@ -237,10 +242,14 @@ Eigen::Matrix<double, 2, 1> Planner::aim(const Target & target, double bullet_sp
   debug_xyza = Eigen::Vector4d(xyz.x(), xyz.y(), xyz.z(), yaw);
 
   auto azim = std::atan2(xyz.y(), xyz.x());
-  auto bullet_traj = tools::Trajectory(bullet_speed, min_dist, xyz.z());
-  if (bullet_traj.unsolvable) throw std::runtime_error("Unsolvable bullet trajectory!");
+  double L_x = 0.017;
+  double final_pitch ;
+  double final_fly_time;
+  auto solve = tools::solve_actual_trajectory(bullet_speed, min_dist, xyz.z() , L_x , 0 , final_pitch , final_fly_time);
 
-  return {tools::limit_rad(azim + yaw_offset_), -bullet_traj.pitch - pitch_offset_};
+  if (!solve) throw std::runtime_error("Unsolvable bullet trajectory!");
+
+  return {tools::limit_rad(azim + yaw_offset_), -final_pitch - pitch_offset_ };
 }
 
 Trajectory Planner::get_trajectory(Target & target, double yaw0, double bullet_speed)
@@ -268,7 +277,7 @@ Trajectory Planner::get_trajectory(Target & target, double yaw0, double bullet_s
 
   return traj;
 }
-void Planner::fire_control(Eigen::Vector3d plan_end_ypr , Plan plan){
+void Planner::fire_control(Eigen::Vector3d plan_end_ypr , Plan & plan){
   auto tolerance = distance > judge_distance_ ? second_tolerance_ : first_tolerance_;
 
   auto planner_jump_ok = true;

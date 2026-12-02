@@ -42,6 +42,7 @@ public:
   Plan plan(Target target, double bullet_speed, double gimbal_yaw);
   Plan plan(std::optional<Target> target, double bullet_speed);
   Plan plan(std::optional<Target> target, double bullet_speed, double gimbal_yaw);
+  void fire_control(Eigen::Vector3d plan_end_ypr , Plan & plan);
 
 private:
   double yaw_offset_;
@@ -59,7 +60,6 @@ private:
 
   void setup_yaw_solver(const std::string & config_path);
   void setup_pitch_solver(const std::string & config_path);
-  void fire_control(Eigen::Vector3d plan_end_ypr , Plan plan);
   
   Eigen::Matrix<double, 2, 1> aim(const Target & target, double bullet_speed);
   Trajectory get_trajectory(Target & target, double yaw0, double bullet_speed);
