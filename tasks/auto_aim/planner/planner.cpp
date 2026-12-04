@@ -26,6 +26,7 @@ Planner::Planner(const std::string & config_path)
   second_tolerance_ = tools::read<double>(yaml, "second_tolerance") / 57.3;
   judge_distance_ = tools::read<double>(yaml, "judge_distance");
   auto_fire_ = tools::read<bool>(yaml, "auto_fire");
+  L_x = tools::read<bool>(yaml,"L_x");
 
   setup_yaw_solver(config_path);
   setup_pitch_solver(config_path);
@@ -107,7 +108,7 @@ Plan Planner::plan_impl(Target target, double bullet_speed, std::optional<double
   plan.pitch_vel = pitch_solver_->work->x(1, HALF_HORIZON);
   plan.pitch_acc = pitch_solver_->work->u(0, HALF_HORIZON);
 
-  auto shoot_offset_ = 2; //这里和真实的发弹延迟应该一样，即计算之后的时间
+  auto shoot_offset_ = 2; //这里和真实的发弹延迟应该一样，即计算之后的时间 ,dt是五毫秒，这里先设为20吧，假设发弹延迟100ms左右
   plan.fire =
     std::hypot(
       traj(0, HALF_HORIZON + shoot_offset_) - yaw_solver_->work->x(0, HALF_HORIZON + shoot_offset_),
@@ -242,7 +243,6 @@ Eigen::Matrix<double, 2, 1> Planner::aim(const Target & target, double bullet_sp
   debug_xyza = Eigen::Vector4d(xyz.x(), xyz.y(), xyz.z(), yaw);
 
   auto azim = std::atan2(xyz.y(), xyz.x());
-  double L_x = 0.017;
   double final_pitch ;
   double final_fly_time;
   auto solve = tools::solve_actual_trajectory(bullet_speed, min_dist, xyz.z() , L_x , 0 , final_pitch , final_fly_time);

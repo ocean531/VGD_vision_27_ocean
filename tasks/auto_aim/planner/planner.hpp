@@ -54,6 +54,7 @@ private:
   bool auto_fire_;
   bool has_last_plan_yaw_ = false;
   double last_plan_yaw_ = 0;
+  double L_x ;
   int permit = 0;
   TinySolver * yaw_solver_;
   TinySolver * pitch_solver_;

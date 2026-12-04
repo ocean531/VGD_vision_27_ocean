@@ -17,7 +17,7 @@ Trajectory::Trajectory(const double v0, const double d, const double h)
     if (d < 1e-6) {
       unsolvable = true;
       return;
-    }
+    }   
     double theta = std::atan(h / d);
     double delta_z;
     double center_distance = d;  // 平面距离

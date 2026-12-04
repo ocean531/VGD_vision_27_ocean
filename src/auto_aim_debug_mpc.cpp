@@ -59,7 +59,6 @@ int main(int argc, char * argv[])
 
     while (!quit) {
       auto target = target_queue.front();
-      //auto gs = gimbal.state();
       
       auto plan = planner.plan(target, cboard.bullet_speed);
       auto q_plan = cboard.imu_at(std::chrono::steady_clock::now());//对齐时间，获取这时的四元数
@@ -72,16 +71,11 @@ int main(int argc, char * argv[])
       auto q_send_end = cboard.imu_at(std::chrono::steady_clock::now());
       Eigen::Vector3d send_end_ypr = tools::eulers(solver.solve_R_gimbal2world(q_send_end), 2, 1, 0);
 
-      //auto fired = gs.bullet_count > last_bullet_count;
-      //last_bullet_count = gs.bullet_count;
-
       nlohmann::json data;
       data["t"] = tools::delta_time(std::chrono::steady_clock::now(), t0);
 
       data["gimbal_yaw"] = send_end_ypr[0];
-      //data["gimbal_yaw_vel"] = gs.yaw_vel;
       data["gimbal_pitch"] = send_end_ypr[1];
-      //data["gimbal_pitch_vel"] = gs.pitch_vel;
 
       data["target_yaw"] = plan.target_yaw;
       data["target_pitch"] = plan.target_pitch;
@@ -95,7 +89,6 @@ int main(int argc, char * argv[])
       data["plan_pitch_acc"] = plan.pitch_acc;
 
       data["fire"] = plan.fire ? 1 : 0;
-      //data["fired"] = fired ? 1 : 0;
 
       if (target.has_value()) {
         data["target_z"] = target->ekf_x()[4];   //z
@@ -119,7 +112,7 @@ int main(int argc, char * argv[])
 
   while (!exiter.exit()) {
     camera.read(img, t);
-    //auto q = gimbal.q(t);
+    
     auto q = cboard.imu_at(t - 1ms);
     solver.set_R_gimbal2world(q);
 
