@@ -46,7 +46,7 @@ public:
 
   CBoard(const std::string & config_path);
 
-  Eigen::Quaterniond imu_at(std::chrono::steady_clock::time_point timestamp);
+  Eigen::Quaterniond imu_at(std::chrono::steady_clock::time_point timestamp , bool is_another);
 
   void send(Command command) const;
   void send(auto_aim::Plan plan) const;
@@ -60,6 +60,7 @@ private:
   };
 
   tools::ThreadSafeQueue<IMUData> queue_;  // 必须在can_之前初始化，否则存在死锁的可能
+  tools::ThreadSafeQueue<IMUData> queue_2;
   SocketCAN can_;
   IMUData data_ahead_;
   IMUData data_behind_;

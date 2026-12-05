@@ -10,25 +10,30 @@ CBoard::CBoard(const std::string & config_path)
   shoot_mode(ShootMode::left_shoot),
   bullet_speed(0),
   queue_(5000),
+  queue_2(5000),
   can_(read_yaml(config_path), std::bind(&CBoard::callback, this, std::placeholders::_1))
 // 注意: callback的运行会早于Cboard构造函数的完成
 {
   tools::logger()->info("[Cboard] Waiting for q...");
   queue_.pop(data_ahead_);
   queue_.pop(data_behind_);
+  queue_2.pop(data_ahead_);
+  queue_2.pop(data_behind_);
   tools::logger()->info("[Cboard] Opened.");
 }
 
-Eigen::Quaterniond CBoard::imu_at(std::chrono::steady_clock::time_point timestamp)
+Eigen::Quaterniond CBoard::imu_at(std::chrono::steady_clock::time_point timestamp , bool is_another)
 {
-  if (data_behind_.timestamp < timestamp) data_ahead_ = data_behind_;
+  while(true){
 
-  while (true) {
-    queue_.pop(data_behind_);
-    if (data_behind_.timestamp > timestamp) break;
-    data_ahead_ = data_behind_;
+  if(is_another){
+    data_ahead_  = queue_2.pop();
+    data_behind_ = queue_2.front(); //多个调用就用这个
   }
-
+  else{
+  data_ahead_  = queue_.pop();
+  data_behind_ = queue_.front(); //修改为和gimbal一样的形式 
+  }
   Eigen::Quaterniond q_a = data_ahead_.q.normalized();
   Eigen::Quaterniond q_b = data_behind_.q.normalized();
   auto t_a = data_ahead_.timestamp;
@@ -41,7 +46,10 @@ Eigen::Quaterniond CBoard::imu_at(std::chrono::steady_clock::time_point timestam
   auto k = t_ac / t_ab;
   Eigen::Quaterniond q_c = q_a.slerp(k, q_b).normalized();
 
+  if (timestamp < t_a) return q_c;
+  if (!(t_a < timestamp && timestamp <= t_b)) continue;
   return q_c;
+  }
 }
 
 void CBoard::send(Command command) const
@@ -119,6 +127,8 @@ void CBoard::send(bool control, bool fire, float yaw, float yaw_vel, float yaw_a
   }
 
   can_frame frame2;
+  frame2.can_id = send_canid_2;
+  frame2.can_dlc = 8;
   frame2.data[0] = (int16_t)(yaw_vel * 1e4) >> 8;
   frame2.data[1] = (int16_t)(yaw_vel * 1e4);
   frame2.data[2] = (int16_t)(yaw_acc * 1e4) >> 8;
@@ -148,7 +158,9 @@ void CBoard::callback(const can_frame & frame)
       return;
     }
 
-    queue_.push({{w, x, y, z}, timestamp});
+    queue_.push({{w, x, y, z},  timestamp});
+    queue_2.push({{w, x ,y ,z}, timestamp});//这里多传入一个队列，防止只有一个会冲突（天才）
+                                            //其实有点丑陋的
   }
 
   else if (frame.can_id == bullet_speed_canid_) {
@@ -178,7 +190,7 @@ std::string CBoard::read_yaml(const std::string & config_path)
   quaternion_canid_ = tools::read<int>(yaml, "quaternion_canid");
   bullet_speed_canid_ = tools::read<int>(yaml, "bullet_speed_canid");
   send_canid_ = tools::read<int>(yaml, "send_canid");
-  send_canid_2 = tools::read<int>(yaml,"send_can_id_2");
+  send_canid_2 = tools::read<int>(yaml,"send_can_id2");
   if (!yaml["can_interface"]) {
     throw std::runtime_error("Missing 'can_interface' in YAML configuration.");
   }

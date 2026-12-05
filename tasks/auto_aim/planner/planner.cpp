@@ -26,7 +26,7 @@ Planner::Planner(const std::string & config_path)
   second_tolerance_ = tools::read<double>(yaml, "second_tolerance") / 57.3;
   judge_distance_ = tools::read<double>(yaml, "judge_distance");
   auto_fire_ = tools::read<bool>(yaml, "auto_fire");
-  L_x = tools::read<bool>(yaml,"L_x");
+  L_x = tools::read<double>(yaml,"L_x");
 
   setup_yaw_solver(config_path);
   setup_pitch_solver(config_path);
@@ -64,7 +64,6 @@ Plan Planner::plan_impl(Target target, double bullet_speed, std::optional<double
   }
   double final_pitch;
   double final_fly_time;
-  double L_x = 0.017;
   auto bullet_traj = tools::solve_actual_trajectory(bullet_speed, min_dist, xyz.z() , L_x ,0, final_pitch , final_fly_time);
   target.predict(final_fly_time);
 

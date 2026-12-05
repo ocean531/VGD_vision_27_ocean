@@ -61,21 +61,18 @@ int main(int argc, char * argv[])
       auto target = target_queue.front();
       
       auto plan = planner.plan(target, cboard.bullet_speed);
-      auto q_plan = cboard.imu_at(std::chrono::steady_clock::now());//对齐时间，获取这时的四元数
+      auto q_plan = cboard.imu_at(std::chrono::steady_clock::now() , 0);//对齐时间，获取这时的四元数
 
       Eigen::Vector3d plan_end_ypr = tools::eulers(solver.solve_R_gimbal2world(q_plan), 2, 1, 0); //发送时的云台姿态（解算完成后）
       planner.fire_control(plan_end_ypr , plan); //火控，放在外面是为了时间更对齐
 
       cboard.send(plan);
       
-      auto q_send_end = cboard.imu_at(std::chrono::steady_clock::now());
-      Eigen::Vector3d send_end_ypr = tools::eulers(solver.solve_R_gimbal2world(q_send_end), 2, 1, 0);
-
       nlohmann::json data;
       data["t"] = tools::delta_time(std::chrono::steady_clock::now(), t0);
 
-      data["gimbal_yaw"] = send_end_ypr[0];
-      data["gimbal_pitch"] = send_end_ypr[1];
+      data["gimbal_yaw"] = plan_end_ypr[0];
+      data["gimbal_pitch"] = plan_end_ypr[1];
 
       data["target_yaw"] = plan.target_yaw;
       data["target_pitch"] = plan.target_pitch;
@@ -113,7 +110,7 @@ int main(int argc, char * argv[])
   while (!exiter.exit()) {
     camera.read(img, t);
     
-    auto q = cboard.imu_at(t - 1ms);
+    auto q = cboard.imu_at(t - 1ms , 1);
     solver.set_R_gimbal2world(q);
 
     auto armors = yolo.detect(img);
