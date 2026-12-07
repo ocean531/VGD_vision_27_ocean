@@ -56,19 +56,20 @@ int main(int argc, char * argv[])
   auto plan_thread = std::thread([&]() {
     auto t0 = std::chrono::steady_clock::now();
     auto next_tick = t0;
-    uint16_t last_bullet_count = 0;
+    uint64_t tick_count = 0;
 
     while (!quit) {
       auto target = target_queue.front();
       
       auto plan = planner.plan(target, cboard.bullet_speed);
-      auto q_plan = cboard.imu_at(std::chrono::steady_clock::now() , 0);//对齐时间，获取这时的四元数
+      auto q_plan = cboard.latest_q();//对齐时间，获取这时的四元数,非阻塞调用
 
       Eigen::Vector3d plan_end_ypr = tools::eulers(solver.solve_R_gimbal2world(q_plan), 2, 1, 0); //发送时的云台姿态（解算完成后）
       planner.fire_control(plan_end_ypr , plan); //火控，放在外面是为了时间更对齐
 
       cboard.send(plan);
-      
+
+      if ((tick_count++ % 5) == 0){
       nlohmann::json data;
       data["t"] = tools::delta_time(std::chrono::steady_clock::now(), t0);
 
@@ -100,6 +101,7 @@ int main(int argc, char * argv[])
       }
 
       plotter.plot(data);
+    }
 
       //改为绝对时间
       next_tick += 1ms;
@@ -118,7 +120,7 @@ int main(int argc, char * argv[])
   while (!exiter.exit()) {
     camera.read(img, t);
 
-    auto q = cboard.imu_at(t - 1ms , 1);
+    auto q = cboard.imu_at(t - 1ms);
     solver.set_R_gimbal2world(q);
 
     auto armors = yolo.detect(img);

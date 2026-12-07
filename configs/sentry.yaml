@@ -58,6 +58,7 @@ min_confidence: 0.8
 quaternion_canid: 0x307
 bullet_speed_canid: 0x308
 send_canid: 0x309
+send_can_id2: 0x30A
 can_interface: "can0"
 
 #####-----tracker参数-----#####
@@ -97,6 +98,7 @@ Q_pitch: [9e6,0]
 R_pitch: [1]
 
 L_x: 0.017
+
 #####-----工业相机标定参数-----#####
 R_gimbal2imubody: [1, 0, 0, 0, 1, 0, 0, 0, 1]
 

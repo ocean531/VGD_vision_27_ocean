@@ -72,10 +72,10 @@ R_camera2gimbal: [0.02823004230930648, -0.014076983590428133, 0.9995023277832870
 t_camera2gimbal: [0.045517325957791413, 0.10544338092767802, 0.034649710880185793]
 
 #####-----cboard参数-----#####
-quaternion_canid: 0x100
-bullet_speed_canid: 0x101
-send_canid: 0xff
-send_canid2:
+quaternion_canid: 0x307
+bullet_speed_canid: 0x308
+send_canid: 0x309
+send_canid2: 0x30A
 can_interface: "can0"
 
 #####-----gimbal参数-----#####
