@@ -3,6 +3,7 @@
 
 #include <Eigen/Dense>
 #include <list>
+#include <mutex>
 #include <optional>
 
 #include "tasks/auto_aim/target.hpp"
@@ -43,8 +44,10 @@ public:
   Plan plan(std::optional<Target> target, double bullet_speed);
   Plan plan(std::optional<Target> target, double bullet_speed, double gimbal_yaw);
   void fire_control(Eigen::Vector3d plan_end_ypr , Plan & plan);
-
+  Eigen::Vector4d get_debug_xyza() const;
+  
 private:
+  mutable std::mutex debug_mutex_;
   double yaw_offset_;
   double pitch_offset_;
   double fire_thresh_;

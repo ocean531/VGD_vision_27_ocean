@@ -239,7 +239,11 @@ Eigen::Matrix<double, 2, 1> Planner::aim(const Target & target, double bullet_sp
       yaw = xyza[3];
     }
   }
+
+  { //加锁
+  std::lock_guard<std::mutex> lock(debug_mutex_);
   debug_xyza = Eigen::Vector4d(xyz.x(), xyz.y(), xyz.z(), yaw);
+  }
 
   auto azim = std::atan2(xyz.y(), xyz.x());
   double final_pitch ;
@@ -288,6 +292,13 @@ void Planner::fire_control(Eigen::Vector3d plan_end_ypr , Plan & plan){
   plan.fire = plan.fire && auto_fire_ && planner_jump_ok && yaw_error < tolerance;
   last_plan_yaw_ = plan.yaw;
   has_last_plan_yaw_ = true;
+}
+
+
+Eigen::Vector4d Planner::get_debug_xyza() const
+{
+  std::lock_guard<std::mutex> lock(debug_mutex_);
+  return debug_xyza;
 }
 
 }  // namespace auto_aim

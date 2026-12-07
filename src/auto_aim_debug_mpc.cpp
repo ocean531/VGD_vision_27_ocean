@@ -55,6 +55,7 @@ int main(int argc, char * argv[])
   std::atomic<bool> quit = false;
   auto plan_thread = std::thread([&]() {
     auto t0 = std::chrono::steady_clock::now();
+    auto next_tick = t0;
     uint16_t last_bullet_count = 0;
 
     while (!quit) {
@@ -100,7 +101,14 @@ int main(int argc, char * argv[])
 
       plotter.plot(data);
 
-      std::this_thread::sleep_for(5ms);
+      //改为绝对时间
+      next_tick += 1ms;
+      auto now = std::chrono::steady_clock::now();
+      if (now < next_tick) {
+        std::this_thread::sleep_until(next_tick);
+      } else {
+        next_tick = now;
+      }
     }
   });
 
@@ -109,7 +117,7 @@ int main(int argc, char * argv[])
 
   while (!exiter.exit()) {
     camera.read(img, t);
-    
+
     auto q = cboard.imu_at(t - 1ms , 1);
     solver.set_R_gimbal2world(q);
 
@@ -131,7 +139,7 @@ int main(int argc, char * argv[])
         tools::draw_points(img, image_points, {0, 255, 0});
       }
 
-      Eigen::Vector4d aim_xyza = planner.debug_xyza;
+      Eigen::Vector4d aim_xyza = planner.get_debug_xyza();
       auto image_points =
         solver.reproject_armor(aim_xyza.head(3), aim_xyza[3], target.armor_type, target.name);
       tools::draw_points(img, image_points, {0, 0, 255});
