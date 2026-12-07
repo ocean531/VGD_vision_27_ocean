@@ -5,7 +5,7 @@
 namespace tools
 {
 constexpr double g = 9.794;
-constexpr int MAX_ITER = 100;
+constexpr int MAX_ITER = 10;
 
 constexpr double k1 = (0.47 * 1.169 * M_PI * 0.02125 * 0.02125) / (2 * 0.041);
 constexpr double k2 = (0.47 * 1.169 * M_PI * 0.0085 * 0.0085) / (2 * 0.003);

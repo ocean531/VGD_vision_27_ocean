@@ -283,7 +283,7 @@ void Planner::fire_control(Eigen::Vector3d plan_end_ypr , Plan & plan){
   if (has_last_plan_yaw_)
     planner_jump_ok = std::abs(tools::limit_rad(plan.yaw - last_plan_yaw_)) < tolerance * 2;
 
-  auto yaw_error = std::abs(tools::limit_rad(plan_end_ypr[0] - plan.yaw));
+  auto yaw_error = std::abs(tools::limit_rad(plan_end_ypr[0] - last_plan_yaw_));
 
   plan.fire = plan.fire && auto_fire_ && planner_jump_ok && yaw_error < tolerance;
   last_plan_yaw_ = plan.yaw;

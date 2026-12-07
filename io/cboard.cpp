@@ -34,6 +34,7 @@ Eigen::Quaterniond CBoard::imu_at(std::chrono::steady_clock::time_point timestam
   data_ahead_  = queue_.pop();
   data_behind_ = queue_.front(); //修改为和gimbal一样的形式 
   }
+
   Eigen::Quaterniond q_a = data_ahead_.q.normalized();
   Eigen::Quaterniond q_b = data_behind_.q.normalized();
   auto t_a = data_ahead_.timestamp;
@@ -49,7 +50,7 @@ Eigen::Quaterniond CBoard::imu_at(std::chrono::steady_clock::time_point timestam
   if (timestamp < t_a) return q_c;
   if (!(t_a < timestamp && timestamp <= t_b)) continue;
   return q_c;
-  }
+}
 }
 
 void CBoard::send(Command command) const
@@ -92,6 +93,8 @@ void CBoard::send(auto_aim::Plan plan) const { //发送plan
   }
 
   can_frame frame2;
+  frame2.can_id = send_canid_2;
+  frame2.can_dlc = 8;
   frame2.data[0] = (int16_t)(plan.yaw_vel * 1e4) >> 8;
   frame2.data[1] = (int16_t)(plan.yaw_vel * 1e4);
   frame2.data[2] = (int16_t)(plan.yaw_acc * 1e4) >> 8;
