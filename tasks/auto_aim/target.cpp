@@ -132,7 +132,12 @@ void Target::predict(double dt)
   if (this->convergened() && this->name == ArmorName::outpost && std::abs(this->ekf_.x[7]) > 2)
     this->ekf_.x[7] = this->ekf_.x[7] > 0 ? 2.51 : -2.51;
 
+  if(!is_copy_){
   ekf_.predict(F, Q, f);
+  }
+  else {
+  ekf_.predict(f);
+  }
 }
 
 void Target::update(const Armor & armor)

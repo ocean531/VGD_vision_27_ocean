@@ -68,7 +68,7 @@ int main(int argc, char * argv[])
       planner.fire_control(plan_end_ypr , plan); //火控，放在外面是为了时间更对齐
 
       gimbal.send(plan);
-
+      
       //auto fired = gs.bullet_count > last_bullet_count;
       //last_bullet_count = gs.bullet_count;
 

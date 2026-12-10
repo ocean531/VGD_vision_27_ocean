@@ -33,6 +33,9 @@ public:
     const Eigen::MatrixXd & F, const Eigen::MatrixXd & Q,
     std::function<Eigen::VectorXd(const Eigen::VectorXd &)> f);
 
+  //为mpc准备的简化版本，只预测，不做更新相关的运算
+  Eigen::VectorXd predict(std::function<Eigen::VectorXd(const Eigen::VectorXd &)> f);
+
   Eigen::VectorXd update(
     const Eigen::VectorXd & z, const Eigen::MatrixXd & H, const Eigen::MatrixXd & R,
     std::function<Eigen::VectorXd(const Eigen::VectorXd &, const Eigen::VectorXd &)> z_subtract =

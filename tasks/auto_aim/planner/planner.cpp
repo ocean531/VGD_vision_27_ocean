@@ -44,6 +44,7 @@ Plan Planner::plan(Target target, double bullet_speed, double gimbal_yaw)
 
 Plan Planner::plan_impl(Target target, double bullet_speed, std::optional<double> gimbal_yaw)
 {
+  target.is_copy_ = true; //副本
   // 0. Check bullet speed
   if (bullet_speed < 10 || bullet_speed > 25) {
     bullet_speed = 22;

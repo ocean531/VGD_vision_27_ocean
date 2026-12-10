@@ -60,7 +60,7 @@ int main(int argc, char * argv[])
 
     while (!quit) {
       auto target = target_queue.front();
-      
+
       auto plan = planner.plan(target, cboard.bullet_speed);
       auto q_plan = cboard.latest_q();//对齐时间，获取这时的四元数,非阻塞调用
 

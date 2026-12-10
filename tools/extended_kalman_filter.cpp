@@ -34,6 +34,14 @@ Eigen::VectorXd ExtendedKalmanFilter::predict(
   return x;
 }
 
+Eigen::VectorXd ExtendedKalmanFilter::predict(
+  std::function<Eigen::VectorXd(const Eigen::VectorXd &)> f)
+{
+  x = f(x);
+  return x;
+}
+
+
 Eigen::VectorXd ExtendedKalmanFilter::update(
   const Eigen::VectorXd & z, const Eigen::MatrixXd & H, const Eigen::MatrixXd & R,
   std::function<Eigen::VectorXd(const Eigen::VectorXd &, const Eigen::VectorXd &)> z_subtract)

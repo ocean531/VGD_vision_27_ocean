@@ -22,6 +22,7 @@ public:
   ArmorPriority priority;
   bool jumped;
   int last_id;  // debug only
+  bool is_copy_ = false;
 
   Target() = default;
   Target(
