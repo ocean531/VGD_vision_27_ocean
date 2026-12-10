@@ -46,7 +46,6 @@ int main(int argc, char * argv[])
 
     data["target_yaw"] = plan.target_yaw;
     data["target_pitch"] = plan.target_pitch;
-
     data["plan_yaw"] = plan.yaw;
     data["plan_yaw_vel"] = plan.yaw_vel;
     data["plan_yaw_acc"] = plan.yaw_acc;

@@ -232,7 +232,7 @@ Eigen::Matrix<double, 2, 1> Planner::aim(const Target & target, double bullet_sp
 {
   Eigen::Vector3d xyz;
   double yaw;
-  auto min_dist = 1e10;
+  double dist;
 
   // for (auto & xyza : target.armor_xyza_list()) {
   //   auto dist = xyza.head<2>().norm();
@@ -242,9 +242,11 @@ Eigen::Matrix<double, 2, 1> Planner::aim(const Target & target, double bullet_sp
   //     yaw = xyza[3];
   //   }
   // }
+
   auto aimpoint = choose_aim_point(target);
   xyz = aimpoint.head<3>();
   yaw = aimpoint(3);
+  dist = xyz.head<2>().norm();
 
   { //加锁
   std::lock_guard<std::mutex> lock(debug_mutex_);
@@ -254,7 +256,7 @@ Eigen::Matrix<double, 2, 1> Planner::aim(const Target & target, double bullet_sp
   auto azim = std::atan2(xyz.y(), xyz.x());
   double final_pitch ;
   double final_fly_time;
-  auto solve = tools::solve_actual_trajectory(bullet_speed, min_dist, xyz.z() , L_x , 0 , final_pitch , final_fly_time);
+  auto solve = tools::solve_actual_trajectory(bullet_speed, dist, xyz.z() , L_x , 0 , final_pitch , final_fly_time);
 
   if (!solve) throw std::runtime_error("Unsolvable bullet trajectory!");
 
@@ -326,7 +328,7 @@ Eigen::Vector4d Planner::choose_aim_point(const Target & target){
   }
 
   // 不考虑小陀螺
-  if (std::abs(target.ekf_x()[8]) <= 2 && target.name != ArmorName::outpost) {
+  if (std::abs(target.ekf_x()[7]) <= 2 && target.name != ArmorName::outpost) {
     // 选择在可射击范围内的装甲板
     std::vector<int> id_list;
     for (int i = 0; i < armor_num; i++) {
