@@ -45,7 +45,8 @@ public:
   Plan plan(std::optional<Target> target, double bullet_speed, double gimbal_yaw);
   void fire_control(Eigen::Vector3d plan_end_ypr , Plan & plan);
   Eigen::Vector4d get_debug_xyza() const;
-  
+  Eigen::Vector4d choose_aim_point(const Target & target);
+
 private:
   mutable std::mutex debug_mutex_;
   double yaw_offset_;
@@ -54,6 +55,9 @@ private:
   double low_speed_delay_time_, high_speed_delay_time_, decision_speed_;
   double first_tolerance_, second_tolerance_, judge_distance_;
   double distance;
+  double comming_angle;
+  double leaving_angle;
+  double lock_id_ = -1;
   bool auto_fire_;
   bool has_last_plan_yaw_ = false;
   double last_plan_yaw_ = 0;

@@ -27,6 +27,8 @@ Planner::Planner(const std::string & config_path)
   judge_distance_ = tools::read<double>(yaml, "judge_distance");
   auto_fire_ = tools::read<bool>(yaml, "auto_fire");
   L_x = tools::read<double>(yaml,"L_x");
+  comming_angle = tools::read<double>(yaml,"comming_angle");
+  leaving_angle = tools::read<double>(yaml,"leaving_angle");
 
   setup_yaw_solver(config_path);
   setup_pitch_solver(config_path);
@@ -232,14 +234,17 @@ Eigen::Matrix<double, 2, 1> Planner::aim(const Target & target, double bullet_sp
   double yaw;
   auto min_dist = 1e10;
 
-  for (auto & xyza : target.armor_xyza_list()) {
-    auto dist = xyza.head<2>().norm();
-    if (dist < min_dist) {
-      min_dist = dist;
-      xyz = xyza.head<3>();
-      yaw = xyza[3];
-    }
-  }
+  // for (auto & xyza : target.armor_xyza_list()) {
+  //   auto dist = xyza.head<2>().norm();
+  //   if (dist < min_dist) {
+  //     min_dist = dist;
+  //     xyz = xyza.head<3>();
+  //     yaw = xyza[3];
+  //   }
+  // }
+  auto aimpoint = choose_aim_point(target);
+  xyz = aimpoint.head<3>();
+  yaw = aimpoint(3);
 
   { //加锁
   std::lock_guard<std::mutex> lock(debug_mutex_);
@@ -301,5 +306,72 @@ Eigen::Vector4d Planner::get_debug_xyza() const
   std::lock_guard<std::mutex> lock(debug_mutex_);
   return debug_xyza;
 }
+
+Eigen::Vector4d Planner::choose_aim_point(const Target & target){
+
+  Eigen::VectorXd ekf_x = target.ekf_x();
+  std::vector<Eigen::Vector4d> armor_xyza_list = target.armor_xyza_list();
+  auto armor_num = armor_xyza_list.size();
+  // 如果装甲板未发生过跳变，则只有当前装甲板的位置已知
+  if (!target.jumped) return {armor_xyza_list[0]};
+
+  // 整车旋转中心的球坐标yaw
+  auto center_yaw = std::atan2(ekf_x[2], ekf_x[0]);
+
+  // 如果delta_angle为0，则该装甲板中心和整车中心的连线在世界坐标系的xy平面过原点
+  std::vector<double> delta_angle_list;
+  for (int i = 0; i < armor_num; i++) {
+    auto delta_angle = tools::limit_rad(armor_xyza_list[i][3] - center_yaw);
+    delta_angle_list.emplace_back(delta_angle);
+  }
+
+  // 不考虑小陀螺
+  if (std::abs(target.ekf_x()[8]) <= 2 && target.name != ArmorName::outpost) {
+    // 选择在可射击范围内的装甲板
+    std::vector<int> id_list;
+    for (int i = 0; i < armor_num; i++) {
+      if (std::abs(delta_angle_list[i]) > 60 / 57.3) continue;
+      id_list.push_back(i);
+    }
+    // 绝无可能
+    if (id_list.empty()) {
+      tools::logger()->warn("Empty id list!");
+      return {armor_xyza_list[0]};
+    }
+
+    // 锁定模式：防止在两个都呈45度的装甲板之间来回切换
+    if (id_list.size() > 1) {
+      int id0 = id_list[0], id1 = id_list[1];
+
+      // 未处于锁定模式时，选择delta_angle绝对值较小的装甲板，进入锁定模式
+      if (lock_id_ != id0 && lock_id_ != id1)
+        lock_id_ = (std::abs(delta_angle_list[id0]) < std::abs(delta_angle_list[id1])) ? id0 : id1;
+
+      return {armor_xyza_list[lock_id_]};
+    }
+
+    // 只有一个装甲板在可射击范围内时，退出锁定模式
+    lock_id_ = -1;
+    return {armor_xyza_list[id_list[0]]};
+  }
+
+  double coming_angle, leaving_angle;
+  if (target.name == ArmorName::outpost) {
+    coming_angle = 70 / 57.3;
+    leaving_angle = 30 / 57.3;
+  } else {
+    coming_angle = comming_angle;
+    leaving_angle = leaving_angle;
+  }
+
+  // 在小陀螺时，一侧的装甲板不断出现，另一侧的装甲板不断消失，显然前者被打中的概率更高
+  for (int i = 0; i < armor_num; i++) {
+    if (std::abs(delta_angle_list[i]) > coming_angle) continue;
+    if (ekf_x[7] > 0 && delta_angle_list[i] < leaving_angle) return {armor_xyza_list[i]};
+    if (ekf_x[7] < 0 && delta_angle_list[i] > -leaving_angle) return {armor_xyza_list[i]};
+  }
+
+  return {armor_xyza_list[0]};
+};
 
 }  // namespace auto_aim
