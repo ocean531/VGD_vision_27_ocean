@@ -39,6 +39,8 @@ enum ArmorName
 const std::vector<std::string> ARMOR_NAMES = {"one",    "two",     "three", "four",     "five",
                                               "sentry", "outpost", "base",  "not_armor"};
 
+inline std::string_view format_as(ArmorName name) { return ARMOR_NAMES[name]; }; //更新到26.04需要加上这一行
+
 enum ArmorPriority
 {
   first = 1,

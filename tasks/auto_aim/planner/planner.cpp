@@ -118,37 +118,6 @@ Plan Planner::plan_impl(Target target, double bullet_speed, std::optional<double
         pitch_solver_->work->x(0, HALF_HORIZON + shoot_offset_)) < fire_thresh_;
   plan.fire_planner = plan.fire;
 
-  // 在 Planner 的轨迹开火判断后，再增加与 Shooter 类似的实际云台跟随门控。
-  // if (gimbal_yaw.has_value()) {
-  //   auto tolerance = target_distance > judge_distance_ ? second_tolerance_ : first_tolerance_;
-
-  //   auto planner_jump_ok = true;
-  //   if (has_last_plan_yaw_)
-  //     planner_jump_ok = std::abs(tools::limit_rad(plan.yaw - last_plan_yaw_)) < tolerance * 2;
-
-  //   auto yaw_error = std::abs(tools::limit_rad(*gimbal_yaw - plan.yaw));
-
-  //   plan.fire = plan.fire && auto_fire_ && planner_jump_ok && yaw_error < tolerance;
-  //   last_plan_yaw_ = plan.yaw;
-  //   has_last_plan_yaw_ = true;
-  // }
-  //待测试 目前效果一般
-  // //连续三次满足条件才可以开火
-  // if(plan.fire){
-  //   if(permit<3){
-  //     permit = permit + 1;};
-  // }
-  // else if(plan.fire == 0){
-  //   permit = 0;
-  // };
-
-  // if(permit > 2){
-  //   plan.fire = 1;
-  // }
-  // else{
-  //   plan.fire = 0;
-  // };
-
   return plan;
 }
 

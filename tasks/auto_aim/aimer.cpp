@@ -52,7 +52,7 @@ io::Command Aimer::aim(
   }
 
   else {
-    auto dt = 0.005 + delay_time;  //detector-aimer耗时0.005+发弹延时0.1
+    auto dt = 0.005 + delay_time;  //detector-aimer耗时0.005+发弹延时0.1 没啥用
     // tools::logger()->info("dt is {:.4f} second", dt);
     future += std::chrono::microseconds(int(dt * 1e6));
     target.predict(future);
