@@ -258,7 +258,7 @@ bool Target::diverged() const
   return true;
 }
 
-bool Target::convergened()
+bool Target::convergened()//收敛
 {
   if (this->name != ArmorName::outpost && update_count_ > 3 && !this->diverged()) {
     is_converged_ = true;
